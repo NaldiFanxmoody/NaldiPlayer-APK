@@ -33,23 +33,39 @@ jobs:
           echo "Extracted archive contents:"
           find extracted-project -maxdepth 3 -type f | sort | head -200
           WRAPPER="$(find extracted-project -type f -name gradlew -print -quit)"
-          if [ -z "$WRAPPER" ]; then
-            echo "::error::gradlew was not found in the ZIP. The archive may not contain a Gradle Android project."
-            exit 1
+          if [ -n "$WRAPPER" ]; then
+            PROJECT_DIR="$(dirname "$WRAPPER")"
+            echo "GRADLE_COMMAND=./gradlew" >> "$GITHUB_ENV"
+            chmod +x "$WRAPPER"
+          else
+            SETTINGS="$(find extracted-project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+            if [ -z "$SETTINGS" ]; then
+              echo "::error::Neither gradlew nor settings.gradle was found in the ZIP."
+              exit 1
+            fi
+            PROJECT_DIR="$(dirname "$SETTINGS")"
+            echo "GRADLE_COMMAND=gradle" >> "$GITHUB_ENV"
+            echo "::warning::Gradle wrapper is missing; using the Gradle distribution configured in the workflow."
           fi
-          PROJECT_DIR="$(dirname "$WRAPPER")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          chmod +x "$WRAPPER"
+          echo "===== Root build.gradle ====="
+          if [ -f "$PROJECT_DIR/build.gradle" ]; then sed -n '1,220p' "$PROJECT_DIR/build.gradle"; fi
+          echo "===== App build.gradle ====="
+          if [ -f "$PROJECT_DIR/app/build.gradle" ]; then sed -n '1,260p' "$PROJECT_DIR/app/build.gradle"; fi
+          echo "===== settings.gradle ====="
+          if [ -f "$PROJECT_DIR/settings.gradle" ]; then sed -n '1,160p' "$PROJECT_DIR/settings.gradle"; fi
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
-        run: ./gradlew assembleDebug --stacktrace
+        run: ${{ env.GRADLE_COMMAND }} assembleDebug --stacktrace
 
       - name: Locate APK
         id: apk
