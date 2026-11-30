@@ -45,6 +45,11 @@ jobs:
             echo "::warning::Gradle wrapper is missing; using the Gradle distribution configured in the workflow."
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          if [ -f "$PROJECT_DIR/gradle/wrapper/gradle-wrapper.properties" ]; then
+            sed -i -E 's#gradle-[0-9.]+-(all|bin)\\.zip#gradle-8.9-bin.zip#' "$PROJECT_DIR/gradle/wrapper/gradle-wrapper.properties"
+            echo "Updated Gradle wrapper distribution to 8.9 for Android Gradle Plugin 8.7.3."
+            cat "$PROJECT_DIR/gradle/wrapper/gradle-wrapper.properties"
+          fi
           echo "===== Root build.gradle ====="
           if [ -f "$PROJECT_DIR/build.gradle" ]; then sed -n '1,220p' "$PROJECT_DIR/build.gradle"; fi
           echo "===== App build.gradle ====="
