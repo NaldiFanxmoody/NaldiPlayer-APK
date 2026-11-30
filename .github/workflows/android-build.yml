@@ -3,9 +3,6 @@ name: Build NaldiPlayer APK
 on:
   push:
     branches: [ main ]
-    paths:
-      - 'XDII_PLAYER_Android_Project.zip'
-      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
