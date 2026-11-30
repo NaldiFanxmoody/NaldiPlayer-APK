@@ -73,8 +73,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: ${{ env.GRADLE_COMMAND }} assembleDebug --stacktrace
 
-      - name: Locate APK
-        id: apk
+      - name: Collect APK
         shell: bash
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
@@ -84,14 +83,14 @@ jobs:
             echo "::error::Build finished but no debug APK was found."
             exit 1
           fi
-          APK="${APK#./}"
-          echo "path=$APK" >> "$GITHUB_OUTPUT"
-          echo "APK created: $APK"
+          mkdir -p "$GITHUB_WORKSPACE/apk-output"
+          cp "$APK" "$GITHUB_WORKSPACE/apk-output/NaldiPlayer-debug.apk"
+          ls -lh "$GITHUB_WORKSPACE/apk-output"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NaldiPlayer-debug-APK
-          path: ${{ env.PROJECT_DIR }}/${{ steps.apk.outputs.path }}
+          path: apk-output/*.apk
           if-no-files-found: error
           retention-days: 30
