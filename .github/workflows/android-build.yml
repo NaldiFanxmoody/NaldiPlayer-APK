@@ -52,9 +52,13 @@ jobs:
           echo "===== settings.gradle ====="
           if [ -f "$PROJECT_DIR/settings.gradle" ]; then sed -n '1,160p' "$PROJECT_DIR/settings.gradle"; fi
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      - name: Verify preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-}"
+          test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "Android SDK is available on the GitHub-hosted runner."
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
