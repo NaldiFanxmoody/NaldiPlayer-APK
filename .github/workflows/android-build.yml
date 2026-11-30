@@ -84,6 +84,7 @@ jobs:
             echo "::error::Build finished but no debug APK was found."
             exit 1
           fi
+          APK="${APK#./}"
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "APK created: $APK"
 
